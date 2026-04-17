@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Stoic Wealth Blueprint | Stoic Legacy</title>
+<style>
+  :root {
+    --gold: #C9A84C; --dark: #0E0E1A; --dark2: #161628; --dark3: #1E1E35;
+    --text: #2C2C2C; --muted: #666; --light: #FAF8F4; --green: #6EC99A; --red: #E05252; --orange: #E0883A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #F5F3EE; color: var(--text); }
+
+  /* ── GATE / UNLOCK UI ─────────────────────────────────── */
+  #gate-overlay {
+    position: fixed; inset: 0; background: rgba(14,14,26,0.96);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px;
+  }
+  .gate-box {
+    background: var(--dark2); border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px; padding: 48px 40px; max-width: 480px; width: 100%; text-align: center;
+  }
+  .gate-box h2 { color: var(--gold); font-size: 26px; margin-bottom: 12px; }
+  .gate-box p  { color: #AAA8A0; font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+  .gate-price  { font-size: 48px; color: white; font-weight: bold; margin-bottom: 4px; }
+  .gate-price span { font-size: 22px; color: var(--gold); }
+  .gate-btn {
+    display: block; width: 100%; padding: 16px;
+    background: var(--gold); color: var(--dark); border: none;
+    border-radius: 8px; font-size: 17px; font-weight: bold;
+    cursor: pointer; text-decoration: none; margin-bottom: 20px; margin-top: 20px;
+  }
+  .gate-btn:hover { background: #D4B35A; }
+  .gate-divider { color: #555; margin: 16px 0; font-size: 13px; }
+  .code-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; padding: 12px 16px; background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+    color: white; font-size: 14px;
+  }
+  .code-input::placeholder { color: #555; }
+  .code-submit {
+    padding: 12px 20px; background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.4); border-radius: 8px;
+    color: var(--gold); cursor: pointer; font-size: 14px;
+  }
+  .code-submit:hover { background: var(--dark2); }
+  #code-error { color: var(--red); font-size: 13px; margin-top: 8px; min-height: 20px; }
+
+  /* ── REPORT STYLES ───────────────────────────────────── */
+  #report-wrap { max-width: 860px; margin: 0 auto; padding: 0 0 80px; }
+
+  .download-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--dark); padding: 14px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .download-bar span { color: #AAA8A0; font-family: Arial, sans-serif; font-size: 13px; }
+  .dl-btn {
+    background: var(--gold); color: var(--dark); border: none;
+    padding: 10px 24px; border-radius: 6px; font-weight: bold;
+    cursor: pointer; font-size: 14px;
+  }
+  .dl-btn:hover { background: #D4B35A; }
+
+  /* Report pages */
+  .page {
+    background: white; margin: 32px auto; max-width: 800px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  }
+
+  /* Cover page */
+  .cover {
+    background: var(--dark); min-height: 680px;
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; padding: 60px 48px;
+    position: relative; overflow: hidden;
+  }
+  .cover::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: var(--gold);
+  }
+  .cover::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 5px;
+    background: var(--gold);
+  }
+  .cover-eyebrow { color: var(--gold); font-family: Arial, sans-serif; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px; }
+  .cover-title { color: white; font-size: 42px; line-height: 1.2; margin-bottom: 16px; }
+  .cover-title span { color: var(--gold); }
+  .cover-sub { color: #AAA8A0; font-size: 16px; margin-bottom: 48px; }
+  .cover-score-ring {
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 4px solid var(--gold); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; margin-bottom: 32px;
+  }
+  .cover-score-num { color: var(--gold); font-size: 52px; font-weight: bold; line-height: 1; }
+  .cover-score-lbl { color: #AAA8A0; font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 1px; }
+  .cover-level { color: white; font-size: 20px; margin-bottom: 8px; }
+  .cover-level-sub { color: #888; font-family: Arial, sans-serif; font-size: 13px; }
+  .cover-date { color: #555; font-family: Arial, sans-serif; font-size: 12px;
+    position: absolute; bottom: 24px; }
+
+  /* Inner pages */
+  .page-inner { padding: 56px 64px; }
+  .page-header {
+    background: var(--dark); padding: 16px 64px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .page-header span { color: var(--gold); font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 2px; }
+  .page-footer {
+    background: #F5F3EE; padding: 12px 64px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .page-footer span { color: #999; font-family: Arial, sans-serif; font-size: 10px; }
+
+  .section-eyebrow {
+    font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+  }
+  h1.section-title { font-size: 32px; color: var(--dark); margin-bottom: 8px; line-height: 1.2; }
+  h2.section-title { font-size: 24px; color: var(--dark); margin-bottom: 8px; }
+  h3.section-title { font-size: 18px; color: var(--dark); margin-bottom: 6px; }
+  .gold-line { height: 3px; background: var(--gold); width: 60px; margin-bottom: 24px; }
+  p.body-text { font-size: 14px; line-height: 1.8; color: #444; margin-bottom: 16px; }
+
+  /* Score summary */
+  .score-summary-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 24px 0;
+  }
+  .score-card {
+    background: #F8F6F1; border-radius: 8px; padding: 16px 8px;
+    text-align: center; border-top: 3px solid var(--gold);
+  }
+  .score-card.weak { border-top-color: var(--red); }
+  .score-card.mid  { border-top-color: var(--orange); }
+  .score-card.strong { border-top-color: var(--green); }
+  .sc-emoji  { font-size: 22px; margin-bottom: 6px; }
+  .sc-name   { font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 1px;
+               text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .sc-score  { font-size: 26px; font-weight: bold; margin-bottom: 4px; }
+  .sc-status { font-family: Arial, sans-serif; font-size: 10px; color: var(--muted); }
+
+  /* Pillar analysis */
+  .pillar-block { margin-bottom: 36px; padding-bottom: 36px; border-bottom: 1px solid #EEE; }
+  .pillar-block:last-child { border-bottom: none; }
+  .pillar-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .pillar-emoji { font-size: 32px; }
+  .pillar-meta { flex: 1; }
+  .pillar-score-bar { height: 8px; background: #EEE; border-radius: 4px; margin-top: 8px; }
+  .pillar-score-fill { height: 8px; border-radius: 4px; transition: width 0.8s; }
+  .pillar-score-num { font-size: 32px; font-weight: bold; }
+
+  /* Action items */
+  .action-list { list-style: none; margin: 16px 0; }
+  .action-list li {
+    padding: 12px 16px 12px 44px; background: #F8F6F1; border-radius: 6px;
+    margin-bottom: 8px; font-size: 13px; line-height: 1.6; position: relative;
+  }
+  .action-list li::before {
+    content: '→'; position: absolute; left: 16px; color: var(--gold); font-weight: bold;
+  }
+
+  /* 30-day challenge */
+  .challenge-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 24px 0; }
+  .day-cell {
+    background: #F8F6F1; border-radius: 6px; padding: 10px 6px;
+    text-align: center; border: 1px solid #E8E4DA;
+  }
+  .day-num { font-family: Arial, sans-serif; font-size: 10px; color: var(--gold);
+             font-weight: bold; margin-bottom: 4px; }
+  .day-action { font-size: 9px; color: #666; line-height: 1.4; }
+
+  /* Quote block */
+  .quote-block {
+    background: var(--dark); border-radius: 8px; padding: 32px 40px; margin: 24px 0;
+  }
+  .quote-text { color: #E8E6E0; font-style: italic; font-size: 16px; line-height: 1.8; margin-bottom: 12px; }
+  .quote-author { color: var(--gold); font-family: Arial, sans-serif; font-size: 12px; }
+
+  /* Archetype */
+  .archetype-card {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--dark3) 100%);
+    border-radius: 12px; padding: 40px; text-align: center; margin: 24px 0;
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+  .archetype-icon { font-size: 64px; margin-bottom: 16px; }
+  .archetype-name { color: var(--gold); font-size: 28px; margin-bottom: 8px; }
+  .archetype-sub  { color: #AAA8A0; font-family: Arial, sans-serif; font-size: 14px; margin-bottom: 20px; }
+  .archetype-desc { color: #E8E6E0; font-size: 14px; line-height: 1.8; }
+
+  /* Philosophy */
+  .philosophy-lines .line {
+    border-bottom: 1px solid #DDD; height: 40px; margin-bottom: 0;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; }
+    .download-bar { display: none !important; }
+    #gate-overlay { display: none !important; }
+    .page { box-shadow: none; margin: 0; max-width: 100%; page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .page-inner { padding: 40px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── GATE OVERLAY ──────────────────────────────────── -->
+<div id="gate-overlay">
+  <div class="gate-box">
+    <p class="cover-eyebrow" style="margin-bottom:16px;">STOIC LEGACY · PERSONAL BLUEPRINT</p>
+    <h2>Your Personalized Stoic Wealth Report Is Ready</h2>
+    <p>A 10-page blueprint built from your exact quiz answers — your specific pillar scores, personalized action plan, 30-day challenge, and your Stoic financial archetype.</p>
+    <div class="gate-price"><span>$</span>27</div>
+    <p style="color:#555; font-size:13px; margin-bottom:0;">One-time · Instant download · Yours forever</p>
+    <a href="https://stoicplaybook.gumroad.com/l/kdxbqg" class="gate-btn" target="_blank">
+      Get My Personal Blueprint — $27 →
+    </a>
+    <div class="gate-divider">Already purchased? Enter your access code below.</div>
+    <div class="code-row">
+      <input type="text" class="code-input" id="code-input" placeholder="Enter access code from your receipt" />
+      <button class="code-submit" onclick="tryUnlock()">Unlock</button>
+    </div>
+    <div id="code-error"></div>
+  </div>
+</div>
+
+<!-- ── REPORT ─────────────────────────────────────────── -->
+<div id="report-wrap" style="display:none">
+  <div class="download-bar">
+    <span id="dl-label">Your Stoic Wealth Blueprint</span>
+    <button class="dl-btn" onclick="window.print()">⬇ Download PDF</button>
+  </div>
+
+  <!-- PAGE 1: COVER -->
+  <div class="page">
+    <div class="cover">
+      <div class="cover-eyebrow">Stoic Legacy · Personal Blueprint</div>
+      <div class="cover-score-ring">
+        <div class="cover-score-num" id="cover-score">—</div>
+        <div class="cover-score-lbl">YOUR SCORE</div>
+      </div>
+      <div class="cover-title">Your Stoic <span>Wealth</span> Blueprint</div>
+      <div class="cover-sub">A personalized financial philosophy built from your answers</div>
+      <div class="cover-level" id="cover-level">—</div>
+      <div class="cover-level-sub" id="cover-sub">—</div>
+      <div class="cover-date" id="cover-date">—</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: SCORE SUMMARY -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>SCORE SUMMARY</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 1</div>
+      <h1 class="section-title">Your Complete Score Breakdown</h1>
+      <div class="gold-line"></div>
+      <p class="body-text" id="summary-intro">—</p>
+      <div class="score-summary-grid" id="score-grid"><!-- JS --></div>
+      <div class="quote-block" id="summary-quote"><!-- JS --></div>
+    </div>
+    <div class="page-footer"><span>stoiclegacy.github.io</span><span id="pf2">Page 2</span></div>
+  </div>
+
+  <!-- PAGE 3–4: STRENGTH ANALYSIS -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>YOUR STRENGTHS</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 2</div>
+      <h1 class="section-title">Where You Are Already Free</h1>
+      <div class="gold-line"></div>
+      <p class="body-text">The Stoics believed in building from strength — not from shame. Your highest-scoring pillars are not accidents. They are habits, and habits compound. Here is what your strongest pillars reveal about you, and how to leverage them further.</p>
+      <div id="strengths-content"><!-- JS --></div>
+    </div>
+    <div class="page-footer"><span>stoiclegacy.github.io</span><span>Page 3</span></div>
+  </div>
+
+  <!-- PAGE 5–7: OPPORTUNITY ANALYSIS -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>YOUR OPPORTUNITIES</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 3</div>
+      <h1 class="section-title">Where Your Wealth Is Waiting</h1>
+      <div class="gold-line"></div>
+      <p class="body-text">Seneca wrote: "Every new beginning comes from some other beginning's end." Your lowest-scoring pillars are not failures — they are the exact places where the next leap in your financial life is hiding. This section gives you the specific moves.</p>
+      <div id="opportunities-content"><!-- JS --></div>
+    </div>
+    <div class="page-footer"><span>stoiclegacy.github.io</span><span>Page 5</span></div>
+  </div>
+
+  <!-- PAGE 8: 30-DAY CHALLENGE -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>YOUR 30-DAY CHALLENGE</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 4</div>
+      <h1 class="section-title">Your Personal 30-Day Stoic Challenge</h1>
+      <div class="gold-line"></div>
+      <p class="body-text" id="challenge-intro">—</p>
+      <div class="challenge-grid" id="challenge-grid"><!-- JS --></div>
+    </div>
+    <div class="page-footer"><span>stoiclegacy.github.io</span><span>Page 8</span></div>
+  </div>
+
+  <!-- PAGE 9: ARCHETYPE -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>YOUR STOIC ARCHETYPE</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 5</div>
+      <h1 class="section-title">Your Stoic Financial Archetype</h1>
+      <div class="gold-line"></div>
+      <p class="body-text">Each person's financial personality maps to one of the great Stoic thinkers. Your archetype is not a label — it is a mirror. Understanding it tells you exactly how to grow.</p>
+      <div class="archetype-card" id="archetype-card"><!-- JS --></div>
+      <p class="body-text" id="archetype-body">—</p>
+    </div>
+    <div class="page-footer"><span>stoiclegacy.github.io</span><span>Page 9</span></div>
+  </div>
+
+  <!-- PAGE 10: PHILOSOPHY -->
+  <div class="page">
+    <div class="page-header">
+      <span>THE STOIC WEALTH BLUEPRINT</span><span>YOUR WEALTH PHILOSOPHY</span>
+    </div>
+    <div class="page-inner">
+      <div class="section-eyebrow">Section 6</div>
+      <h1 class="section-title">Write Your Personal Wealth Philosophy</h1>
+      <div class="gold-line"></div>
+      <p class="body-text">Marcus Aurelius wrote his philosophy in a private journal — never intending it to be published. That honesty is what made it timeless. Answer these questions honestly. Your answers become your philosophy.</p>
+
+      <h3 class="section-title" style="margin-top:24px;">What does financial freedom mean to ME specifically?</h3>
+      <div class="philosophy-lines">
+        <div class="line"></div><div class="line"></div><div class="line"></div>
+      </div>
+
+      <h3 class="section-title" style="margin-top:24px;">What one financial habit, if I built it this year, would change everything?</h3>
+      <div class="philosophy-lines">
+        <div class="line"></div><div class="line"></div><div class="line"></div>
+      </div>
+
+      <h3 class="section-title" style="margin-top:24px;">My one-sentence financial philosophy:</h3>
+      <div class="philosophy-lines">
+        <div class="line"></div><div class="line"></div>
+      </div>
+
+      <div class="quote-block" style="margin-top:32px;">
+        <div class="quote-text">"Begin at once to live, and count each separate day as a separate life."</div>
+        <div class="quote-author">— Seneca · stoiclegacy.github.io · @stoiclegacy.bsky.social</div>
+      </div>
+    </div>
+    <div class="page-footer"><span>© 2026 Stoic Legacy · stoicplaybook.gumroad.com</span><span>Page 10</span></div>
+  </div>
+
+</div><!-- /report-wrap -->
+
+<script>
+// ── ACCESS CODE & UNLOCK ─────────────────────────────────────
+const VALID_CODES = ["STOIC2026", "BLUEPRINT27", "STOICBLUEPRINT"];
+const UNLOCK_KEY  = "swb_unlocked";
+
+function tryUnlock() {
+  const val = document.getElementById('code-input').value.trim().toUpperCase();
+  if (VALID_CODES.includes(val)) {
+    localStorage.setItem(UNLOCK_KEY, "1");
+    unlockReport();
+  } else {
+    document.getElementById('code-error').textContent = "Invalid code. Check your Gumroad receipt email.";
+  }
+}
+
+function unlockReport() {
+  document.getElementById('gate-overlay').style.display = 'none';
+  document.getElementById('report-wrap').style.display  = 'block';
+  buildReport();
+}
+
+// Check URL for unlock param (from Gumroad redirect)
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('unlocked') === 'stoic2026' || localStorage.getItem(UNLOCK_KEY) === '1') {
+    unlockReport();
+  }
+})();
+
+// ── SCORE DATA ───────────────────────────────────────────────
+const PILLARS = ["Security","Savings","Awareness","Discipline","Freedom","Optimization","Intention","Growth","Clarity","Vision"];
+const EMOJIS  = { Security:"🛡️", Savings:"💰", Awareness:"👁️", Discipline:"⚔️", Freedom:"🔓", Optimization:"⚡", Intention:"🎯", Growth:"📈", Clarity:"🧭", Vision:"🌅" };
+
+function getScores() {
+  // Try localStorage first (set by quiz), then URL params
+  const stored = localStorage.getItem('swb_scores');
+  if (stored) return JSON.parse(stored);
+  const p = new URLSearchParams(window.location.search);
+  const scores = {};
+  PILLARS.forEach((name, i) => {
+    scores[name] = parseInt(p.get('p' + i)) || 50;
+  });
+  return scores;
+}
+
+function getTotal(scores) {
+  const vals = Object.values(scores);
+  return Math.round(vals.reduce((a,b) => a+b, 0) / vals.length);
+}
+
+// ── BUILD REPORT ─────────────────────────────────────────────
+function buildReport() {
+  const scores = getScores();
+  const total  = getTotal(scores);
+  const sorted = PILLARS.map(n => ({ name: n, score: scores[n] || 50 }))
+                        .sort((a,b) => b.score - a.score);
+  const top3   = sorted.slice(0, 3);
+  const bot3   = sorted.slice(-3).reverse();
+
+  // Cover
+  const level = getLevel(total);
+  document.getElementById('cover-score').textContent = total;
+  document.getElementById('cover-level').textContent = level.title;
+  document.getElementById('cover-sub').textContent   = level.sub;
+  document.getElementById('cover-date').textContent  = "Generated " + new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+  document.getElementById('dl-label').textContent    = `Your Stoic Wealth Blueprint · ${total}/100`;
+
+  // Score grid
+  document.getElementById('score-grid').innerHTML = PILLARS.map(name => {
+    const s = scores[name] || 50;
+    const cls = s >= 70 ? 'strong' : s >= 40 ? 'mid' : 'weak';
+    const color = s >= 70 ? '#6EC99A' : s >= 40 ? '#C9A84C' : '#E05252';
+    const status = s >= 70 ? 'Strong' : s >= 40 ? 'Developing' : 'Needs Work';
+    return `<div class="score-card ${cls}">
+      <div class="sc-emoji">${EMOJIS[name]}</div>
+      <div class="sc-name">${name}</div>
+      <div class="sc-score" style="color:${color}">${s}</div>
+      <div class="sc-status">${status}</div>
+    </div>`;
+  }).join('');
+
+  // Summary intro + quote
+  document.getElementById('summary-intro').textContent = getSummaryIntro(total, top3[0].name, bot3[0].name);
+  document.getElementById('summary-quote').innerHTML = `
+    <div class="quote-text">"${getLevelQuote(total)}"</div>
+    <div class="quote-author">— ${getLevelQuoteAuthor(total)} · Your score: ${total}/100 · ${level.title}</div>`;
+
+  // Strengths
+  document.getElementById('strengths-content').innerHTML = top3.map(p => buildPillarBlock(p, scores[p.name], 'strength')).join('');
+
+  // Opportunities
+  document.getElementById('opportunities-content').innerHTML = bot3.map(p => buildPillarBlock(p, scores[p.name], 'opportunity')).join('');
+
+  // 30-day challenge
+  document.getElementById('challenge-intro').textContent = getChallengeIntro(bot3[0].name, bot3[1].name);
+  document.getElementById('challenge-grid').innerHTML = buildChallenge(bot3[0].name, bot3[1].name);
+
+  // Archetype
+  buildArchetype(scores, total);
+}
+
+// ── LEVEL HELPERS ────────────────────────────────────────────
+function getLevel(s) {
+  if (s >= 95) return { title:"The Marcus Aurelius",    sub:"Stoic Master",        color:"#6EC99A" };
+  if (s >= 85) return { title:"The Stoic Strategist",  sub:"Marcus's Peer",       color:"#9DC96E" };
+  if (s >= 70) return { title:"The Stoic Investor",    sub:"Wealth Builder",      color:"#C9A84C" };
+  if (s >= 50) return { title:"The Disciplined Student",sub:"Stoic Practitioner", color:"#D4A017" };
+  if (s >= 30) return { title:"The Awakening Stoic",   sub:"Beginning Awareness", color:"#E0883A" };
+  return             { title:"The Sleeping Citizen",   sub:"Stoic Apprentice",    color:"#E05252" };
+}
+
+function getLevelQuote(s) {
+  if (s >= 85) return "He is a wise man who does not grieve for the things which he has not, but rejoices for those which he has.";
+  if (s >= 70) return "Wealth consists not in having great possessions, but in having few wants.";
+  if (s >= 50) return "It is not that we have a short time to live, but that we waste a great deal of it.";
+  if (s >= 30) return "Begin at once to live, and count each separate day as a separate life.";
+  return "You have power over your mind — not outside events. Realize this, and you will find strength.";
+}
+
+function getLevelQuoteAuthor(s) {
+  if (s >= 85) return "Epictetus"; if (s >= 70) return "Epictetus";
+  if (s >= 50) return "Seneca"; if (s >= 30) return "Seneca";
+  return "Marcus Aurelius";
+}
+
+function getSummaryIntro(total, topPillar, botPillar) {
+  return `Your overall Stoic Wealth Score of ${total}/100 places you at the level of ${getLevel(total).title}. Your strongest area is ${topPillar}, where your habits already reflect Stoic discipline. Your greatest opportunity is in ${botPillar} — the single pillar that, if strengthened this quarter, will produce the largest jump in your score and your financial reality. The pages that follow give you the exact moves.`;
+}
+
+// ── PILLAR CONTENT ───────────────────────────────────────────
+const PILLAR_CONTENT = {
+  Security: {
+    strength: { headline:"Your Foundation Is Solid", body:"A strong Security score means you have done the hard work most people avoid — you have built the financial bedrock that allows everything else to stand. Your emergency fund is intact. You sleep without financial anxiety. This is rarer than you think. In a world where 60% of Americans cannot cover a $400 emergency, your Security score represents genuine freedom.", actions:["Extend your emergency fund to 9-12 months if not already there — this buys you career optionality","Move idle emergency cash to a high-yield savings account earning 4-5% APY","Consider a 'freedom fund' — a second savings bucket designated for intentional life changes"] },
+    opportunity: { headline:"Security Is the Foundation of Everything Else", body:"Without a financial floor, every other pillar is built on sand. Epictetus called security the prerequisite to philosophy: you cannot think clearly about your future when you are afraid of tomorrow. Your first move is absolute: build a 3-month emergency fund before any other financial goal. Full stop.", actions:["Open a dedicated high-yield savings account this week — separate from checking","Automate $X/month into this account on payday before you see the money","Calculate your exact monthly expenses and multiply by 3 — that is your target number","Do not invest a single dollar until this fund exists"] }
+  },
+  Savings: {
+    strength: { headline:"Your Savings Rate Compounds Quietly", body:"A high Savings score is not about how much you earn — it is about the gap between what you earn and what you need. You have mastered one of the Stoics' core disciplines: wanting less than you have. This gap is your power. Every 1% increase in your savings rate, sustained for 10 years, adds years of freedom to your retirement timeline.", actions:["Calculate your exact savings rate (monthly savings ÷ monthly take-home income × 100)","Push your savings rate by 1% every 3 months — you will not feel the increment but you will feel the result","Separate your savings into purpose-labeled buckets: freedom fund, opportunity fund, investment fund"] },
+    opportunity: { headline:"Your Savings Rate Is Your True Salary", body:"Seneca observed that most people spend more energy earning money than they spend deciding where it goes. A low Savings score almost always comes from automation failure — not discipline failure. The solution is not willpower. It is automation.", actions:["Set up an automatic transfer the same day as your paycheck — before you can spend it","Start with whatever you can: $25, $50, $100 — the habit matters more than the amount","Use the 24-hour rule: wait one full day before any unplanned purchase over $50","Track your savings rate monthly — what gets measured gets managed"] }
+  },
+  Awareness: {
+    strength: { headline:"You Know Yourself — The First Stoic Command", body:"'Know thyself' was carved above the temple at Delphi. Most people with high financial literacy still live in denial about their actual numbers. Your Awareness score means you do not. You track, you measure, you face reality. This is what separates people who improve from people who complain.", actions:["Run a quarterly net worth review: assets minus liabilities, written down","Set up automated spending alerts on your primary accounts","Review your trailing 3 months of spending — name the top 3 categories honestly"] },
+    opportunity: { headline:"You Cannot Master What You Cannot Measure", body:"The first Stoic command was 'know thyself.' In financial terms, this means knowing your numbers. Not approximately — exactly. Most people guess at their spending and are wrong by 30-40%. That gap is where wealth disappears.", actions:["Calculate your net worth today: write down every asset and every liability, subtract","Download your last 3 months of bank statements and categorize every transaction","Set a weekly 20-minute money review — Sunday evening, no judgment, just data","Track your savings rate (savings ÷ income) — most people have never calculated this"] }
+  },
+  Discipline: {
+    strength: { headline:"Your Discipline Is Your Competitive Advantage", body:"Epictetus trained his discipline against literal chains. You have trained yours against the subtler chains of impulse, comparison, and convenience. A strong Discipline score means your financial behavior matches your financial values — the hardest alignment to achieve and the most powerful when mastered.", actions:["Document your three core financial rules — the non-negotiables you hold regardless of mood","Identify your highest-risk impulse trigger (stress shopping? social comparison?) and have a counter-plan","Teach your discipline system to someone else — the act of teaching deepens the practice"] },
+    opportunity: { headline:"Discipline Is Infrastructure, Not Willpower", body:"The Stoics did not rely on motivation. They built systems and practiced until the system became automatic. Low Discipline scores almost never come from character flaws — they come from missing infrastructure. The goal is to make the disciplined choice the path of least resistance.", actions:["Identify your #1 spending weakness and create one rule around it: if/then format","Remove temptation from your environment: unsubscribe from retail emails, delete shopping apps","Implement the 72-hour rule for any purchase over $100 — write it down, wait, then decide","Set up spending alerts at $0 thresholds so you see every transaction in real time"] }
+  },
+  Freedom: {
+    strength: { headline:"You Are Unchaining Yourself", body:"High-interest debt is the most sophisticated form of voluntary servitude in modern society. A strong Freedom score means you understand this — and you are actively buying back your own future. Every dollar of high-interest debt you eliminate is a monthly cash flow permanently recaptured. The compounding works both ways.", actions:["Calculate your exact debt-free date using the avalanche method: highest rate first","Negotiate interest rates on remaining balances — a 10-minute phone call can save thousands","Redirect every freed-up minimum payment immediately into the next debt"] },
+    opportunity: { headline:"Debt Is Renting Your Future Self", body:"At 24% APR, $10,000 of credit card debt costs you $2,400 per year in pure interest — money that builds no equity, generates no return, and creates no freedom. A low Freedom score is the single highest-ROI area to improve. Every dollar of high-interest debt eliminated is a permanent return on investment.", actions:["List every debt: balance, minimum payment, and interest rate on one piece of paper","Attack the highest interest rate first (debt avalanche) — ignore the balance size","Look into refinancing high-rate debt to a personal loan at significantly lower APR","Commit every 'found' dollar — tax refund, bonus, side income — to debt until it is gone"] }
+  },
+  Optimization: {
+    strength: { headline:"Your Money Is Working While You Sleep", body:"Optimization is the difference between earning and building. You have moved beyond simply making money — you are deploying it strategically. High-yield accounts, automated rebalancing, tax efficiency: these are not details. They are the 80% of long-term wealth that most people never reach.", actions:["Audit your investment fees annually — even 0.5% difference in expense ratios compounds to tens of thousands","Maximize tax-advantaged accounts before taxable brokerage (401k match → IRA → HSA → taxable)","Review your asset allocation annually and after any major life change"] },
+    opportunity: { headline:"Your Money Is Eroding While You Wait", body:"A standard savings account at 0.01% APY on $10,000 earns you $1 per year. A high-yield account at 4.5% earns $450. That $449 gap requires zero additional work — just moving the money. Most people know this. Few do it. Your Optimization score says this is your single highest-leverage move.", actions:["Move your emergency fund to a high-yield savings account this week — 4-5% APY, no fees, FDIC insured","If you have a 401k, confirm you are capturing the full employer match — it is a 50-100% instant return","Open a Roth IRA if you do not have one — the tax-free growth compounds for decades","Review your investment expense ratios — switch to index funds if yours are above 0.20%"] }
+  },
+  Intention: {
+    strength: { headline:"Your Spending Reflects Your Values", body:"Intentional spending is the hardest financial skill to master because it requires self-knowledge before it requires discipline. A strong Intention score means you have done the introspective work: you know what you value, you spend accordingly, and you feel no guilt about the result. This is financial maturity.", actions:["Write out your 'yes list' and 'no list' — what you consciously choose to spend on vs. eliminate","Review your spending quarterly and ask: does this still reflect who I am and what I want?","Share your values-based spending framework with a close person — accountability deepens intention"] },
+    opportunity: { headline:"The Unexamined Spend Is Not Worth Making", body:"'The unexamined life is not worth living' — Socrates. Applied to money: the unexamined spend is not worth making. A low Intention score means money is leaving your life without a conscious decision. The remedy is a weekly 20-minute review, not a budget.", actions:["Schedule a Sunday money review: 20 minutes, no judgment, just categorize last week's spending","Before each purchase over $30 ask one question: 'Is this aligned with what I actually value?'","Write your financial values statement — 3 sentences on what money is FOR in your life","Identify your top 3 'value spends' (things worth every dollar) and your top 3 'empty spends' (automatic cuts)"] }
+  },
+  Growth: {
+    strength: { headline:"Your Money Is Compounding in Your Favor", body:"Cato said wealth should work as hard as you do. A strong Growth score means yours does. The habit of investing — regardless of amount — is the single most powerful financial habit a person can have. Time in the market always beats timing the market. You understand this. Keep going.", actions:["Increase your investment contribution by 1% annually — automate the increase to remove the decision","Diversify across asset classes if not already: total market index, international index, bonds by age","Review your projected retirement date using any free compound interest calculator — adjust contributions to hit your target"] },
+    opportunity: { headline:"Time Is the Only Resource That Cannot Be Recovered", body:"At 8% average annual return: $300/month invested starting at 25 becomes $1.1M by 65. Starting at 35, the same $300/month becomes $490K. The 10-year delay costs $610,000 — not because of the money, but because of the time. Your Growth score says this is the area to act on today.", actions:["Open a brokerage account this week if you do not have one — Fidelity, Vanguard, or Schwab are free","Start with $25/month automated investment into a total market index fund (VTI or FSKAX)","If your employer offers a 401k match, increase contributions to capture the full match before any other investment","Remove the decision: set a monthly auto-invest so you never have to remember to do it"] }
+  },
+  Clarity: {
+    strength: { headline:"You Know Where You Are Going", body:"Seneca wrote: 'When a man does not know what harbor he is making for, no wind is the right wind.' A strong Clarity score means you have named your harbor. Financial clarity produces better decisions automatically — because every financial choice can be evaluated against a specific destination.", actions:["Review your financial goals annually and adjust for life changes","Share your financial destination with someone who will hold you accountable","Break your 5-year goal into 12-month milestones and review quarterly"] },
+    opportunity: { headline:"Without a Destination, Every Road Leads Nowhere", body:"A specific financial goal, with a specific dollar amount and a specific date, is worth more than any budgeting tool. Most people have vague goals ('save more,' 'pay off debt someday'). The Stoics operated with absolute specificity. Your Clarity score says this is the area that unlocks everything else.", actions:["Write your single most important financial goal: specific dollar amount, specific date — not vague","Work backward: what must happen monthly to reach that goal? Make that monthly action automatic","Write a one-sentence financial mission statement and put it somewhere you see daily","Identify your two most important financial decisions in the next 12 months and make a plan for each"] }
+  },
+  Vision: {
+    strength: { headline:"You Are Playing the Long Game", body:"Short-term thinking is the engine of financial poverty. Long-term thinking is the engine of wealth. A strong Vision score means you have separated yourself from the majority — you make decisions based on who you want to be in 10 years, not what feels good today. This single shift is worth more than any tactic.", actions:["Write a letter to your financial self 10 years from now — what do you want to be able to tell them?","Calculate your FIRE number (25x your annual expenses) — name it, track it","Identify one decision you could make this month that Future You would thank Present You for"] },
+    opportunity: { headline:"Plant the Tree Whose Shade You Will Sit Under", body:"A Stoic proverb says: 'Plant the tree whose shade you will sit under.' Most financial decisions are made for today. Wealth is built by making decisions for the version of you that exists in 10 years. Your Vision score says this long-game thinking is the biggest growth area.", actions:["Calculate your FIRE number: annual expenses × 25 = the wealth that produces financial independence","Write your 10-year financial vision in one paragraph — specific, present tense, as if it has already happened","Identify the single most important financial habit you could build this year and commit to it publicly","Schedule one financial review per quarter: net worth, savings rate, investment growth, and goal progress"] }
+  }
+};
+
+function buildPillarBlock(pillar, score, type) {
+  const content = PILLAR_CONTENT[pillar.name];
+  if (!content) return '';
+  const c = content[type];
+  const color = score >= 70 ? '#6EC99A' : score >= 40 ? '#C9A84C' : '#E05252';
+  const fillPct = score + '%';
+  return `<div class="pillar-block">
+    <div class="pillar-header">
+      <div class="pillar-emoji">${EMOJIS[pillar.name]}</div>
+      <div class="pillar-meta">
+        <div class="section-eyebrow">${pillar.name}</div>
+        <h2 class="section-title">${c.headline}</h2>
+        <div class="pillar-score-bar">
+          <div class="pillar-score-fill" style="width:${fillPct};background:${color}"></div>
+        </div>
+      </div>
+      <div class="pillar-score-num" style="color:${color}">${score}</div>
+    </div>
+    <p class="body-text">${c.body}</p>
+    <ul class="action-list">
+      ${c.actions.map(a => `<li>${a}</li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+// ── 30-DAY CHALLENGE ─────────────────────────────────────────
+function getChallengeIntro(weak1, weak2) {
+  return `Your 30-day challenge is built around your two lowest-scoring pillars: ${weak1} and ${weak2}. Each day has one specific action — small enough to do in under 20 minutes, large enough to build real momentum. Check each day off as you complete it. The habit of completion is as important as the action itself.`;
+}
+
+function buildChallenge(weak1, weak2) {
+  const challenges = {
+    Security: ["Check emergency fund balance","Calculate 3-month expense target","Open HYSA if none","Transfer $50 to emergency fund","Calculate exact monthly expenses","Set auto-transfer to emergency fund","Review insurance coverage","Calculate 6-month target","Check HYSA interest rate","Confirm fund is fully automated"],
+    Savings:  ["Calculate current savings rate","Set up auto-transfer on payday","Find one expense to cut this week","Calculate savings rate target","Review subscriptions — cancel one","Negotiate one recurring bill","Increase auto-transfer by $25","Track every spend this week","Calculate annual savings projection","Automate one more savings action"],
+    Awareness:["Calculate net worth today","Categorize last month's spending","Identify top 3 expense categories","Set spending alerts on accounts","Download last 3 months statements","Calculate your savings rate","Review credit report (free)","Track every dollar for 3 days","Schedule weekly money review","Identify your #1 spend blind spot"],
+    Discipline:["Write 3 financial rules for yourself","Implement 24-hr rule on next purchase","Unsubscribe from 5 retail emails","Delete one shopping app","Calculate cost of impulse buys last month","Write your spending values statement","Practice one purchase refusal","Review your rules — adjust if needed","Identify your trigger situations","Share your rules with an accountability partner"],
+    Freedom:  ["List all debts: balance + rate","Calculate debt-free date","Call to negotiate one interest rate","Make one extra payment","Switch to avalanche method if not using","Calculate interest paid this year","Commit all 'found money' to debt","Review balance transfer options","Automate minimum + extra payments","Celebrate debt progress — measure reduction"],
+    Optimization:["Move emergency fund to HYSA","Check 401k contribution %","Confirm employer match is maxed","Review investment expense ratios","Open Roth IRA if none exists","Set auto-invest contribution","Review asset allocation","Check for tax-loss harvesting","Calculate projected returns","Schedule annual fee/return audit"],
+    Intention:["Schedule weekly money review","Write your 'yes spend' list","Write your 'no spend' list","Apply values test to 3 purchases","Review last week's spending intentionality","Identify one 'empty spend' to eliminate","Write your financial values statement","Apply 20-min review this Sunday","Evaluate one habit vs. your values","Adjust your 'yes list' based on findings"],
+    Growth:   ["Open brokerage account if none","Set $25 auto-invest","Research index funds (VTI, FSKAX)","Calculate compound growth projection","Increase 401k by 1%","Learn about Roth IRA limits","Set annual contribution goal","Review investment performance","Calculate time to $100k at current rate","Automate annual contribution increase"],
+    Clarity:  ["Write your #1 financial goal + date","Break goal into monthly milestones","Write financial mission statement","Share goal with accountability partner","Calculate monthly action required","Identify 2 key decisions next 12 months","Review goal weekly for 1 month","Adjust goal based on new clarity","Write 3-year financial vision","Make goal visible — put it somewhere daily"],
+    Vision:   ["Calculate your FIRE number","Write 10-year financial vision","Identify decision Future You would thank you for","Calculate savings needed for vision","Research your target retirement number","Write letter to Future Financial You","Identify your long-game sacrifice","Make one Future-You decision today","Schedule quarterly financial reviews","Share your vision with someone who matters"]
+  };
+
+  const days1 = challenges[weak1] || challenges['Growth'];
+  const days2 = challenges[weak2] || challenges['Clarity'];
+  const extra  = ["Net worth review","Savings rate check","Weekly money review","Celebrate 30 days 🎉","Share your progress","Review your score"];
+  const allDays = [...days1, ...days2, ...extra].slice(0, 30);
+
+  return allDays.map((action, i) => `
+    <div class="day-cell">
+      <div class="day-num">Day ${i+1}</div>
+      <div class="day-action">${action}</div>
+    </div>`).join('');
+}
+
+// ── ARCHETYPE ────────────────────────────────────────────────
+function buildArchetype(scores, total) {
+  const avgSecurity  = (scores.Security + scores.Savings) / 2;
+  const avgDiscipline= (scores.Discipline + scores.Intention) / 2;
+  const avgGrowth    = (scores.Growth + scores.Optimization) / 2;
+
+  let archetype;
+  if (avgGrowth > avgSecurity && avgGrowth > avgDiscipline) {
+    archetype = {
+      icon:"📈", name:"The Seneca", sub:"The Strategic Accumulator",
+      desc:"Like Seneca, you are drawn to wealth as a tool — not as an identity. You think in systems, returns, and compound growth. Your risk is complacency: you build the machine but sometimes forget to monitor the foundation. Seneca himself said his wealth was borrowed from fortune. Hold your gains with open hands.",
+      guidance:"Focus on: Security and Foundation. Your growth instincts are strong — make sure the base can support the height you are building toward."
+    };
+  } else if (avgDiscipline > avgSecurity && avgDiscipline > avgGrowth) {
+    archetype = {
+      icon:"⚔️", name:"The Epictetus", sub:"The Disciplined Minimalist",
+      desc:"Epictetus owned almost nothing and needed almost nothing. Like him, your power comes from internal control, not external accumulation. You resist impulse. You live below your means. Your risk is under-deployment — discipline without growth is a fortress with no treasure inside.",
+      guidance:"Focus on: Growth and Optimization. Your discipline is your greatest asset — now put it to work building wealth, not just protecting what you have."
+    };
+  } else {
+    archetype = {
+      icon:"🏛️", name:"The Marcus Aurelius", sub:"The Balanced Emperor",
+      desc:"Marcus ruled an empire and wrote privately about how to be a better human. He balanced massive responsibility with deep philosophy. Like him, you are working toward the integrated life — where wealth serves purpose and purpose guides wealth. You understand both sides. Keep building both.",
+      guidance:"Focus on: your single lowest-scoring pillar. The balanced approach is powerful — but targeted improvement in your weakest area creates the biggest leap."
+    };
+  }
+
+  document.getElementById('archetype-card').innerHTML = `
+    <div class="archetype-icon">${archetype.icon}</div>
+    <div class="archetype-name">${archetype.name}</div>
+    <div class="archetype-sub">${archetype.sub}</div>
+    <div class="archetype-desc">${archetype.desc}</div>`;
+
+  document.getElementById('archetype-body').textContent = archetype.guidance;
+}
+</script>
+</body>
+</html>

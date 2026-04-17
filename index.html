@@ -1,6 +1,1002 @@
 <!DOCTYPE html>
 <html lang="en">
+<head><!DOCTYPE html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="The Stoic Wealth Score — What's Yours?">
+<meta property="og:description" content="10 questions. Ancient wisdom. Your real financial score. Free.">
+<meta property="og:image" content="https://stoiclegacy.github.io/og-image.png">
+<title>The Stoic Wealth Score™</title>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --dark: #0E0E1A;
+    --dark2: #161628;
+    --dark3: #1E1E35;
+    --text: #E8E6E0;
+    --muted: #8A8A9E;
+    --white: #FFFFFF;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 20%, rgba(201,168,76,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes bgPulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.1); }
+  }
+
+  .container { max-width: 700px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── HERO ─────────────────────────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 80px 0 60px;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 7vw, 58px);
+    font-weight: normal;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero .subtitle {
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto 36px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .hero-stats .stat { text-align: center; }
+  .hero-stats .stat-num {
+    display: block;
+    font-size: 28px;
+    color: var(--gold);
+    font-weight: bold;
+  }
+  .hero-stats .stat-label {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── QUOTE ────────────────────────────────────────────────────────── */
+  .quote-bar {
+    background: var(--dark2);
+    border-left: 4px solid var(--gold);
+    padding: 20px 28px;
+    margin: 0 0 48px;
+    border-radius: 0 8px 8px 0;
+  }
+  .quote-bar p {
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #C8C4BA;
+    margin-bottom: 6px;
+  }
+  .quote-bar .attr {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── START BUTTON ─────────────────────────────────────────────────── */
+  .btn-gold {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--dark);
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 18px 44px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.35); }
+  .btn-outline {
+    display: inline-block;
+    background: transparent;
+    color: var(--gold);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 14px 32px;
+    border-radius: 4px;
+    border: 2px solid rgba(201,168,76,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+
+  /* ── SCREENS ──────────────────────────────────────────────────────── */
+  .screen { display: none; padding: 40px 0 80px; }
+  .screen.active { display: block; }
+
+  /* ── PROGRESS ─────────────────────────────────────────────────────── */
+  .progress-wrap { margin-bottom: 40px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── QUESTION ─────────────────────────────────────────────────────── */
+  .question-num {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .question-text {
+    font-size: clamp(20px, 4vw, 26px);
+    line-height: 1.4;
+    margin-bottom: 10px;
+    font-weight: normal;
+  }
+  .question-wisdom {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  /* ── OPTIONS ──────────────────────────────────────────────────────── */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    background: var(--dark2);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+  }
+  .option:hover {
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.06);
+    transform: translateX(4px);
+  }
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.12);
+  }
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option.selected .option-letter {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--dark);
+  }
+  .option-text {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+  }
+  .btn-next {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--dark);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .btn-next.ready { opacity: 1; pointer-events: all; }
+  .btn-next.ready:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+  .btn-back {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px;
+  }
+  .btn-back:hover { color: var(--text); }
+
+  /* ── CALCULATING ──────────────────────────────────────────────────── */
+  #screen-calc { text-align: center; padding: 100px 0; }
+  .calc-spinner {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 28px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .calc-label {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── RESULTS ──────────────────────────────────────────────────────── */
+  .score-ring-wrap { text-align: center; margin-bottom: 48px; }
+  .score-ring {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 20px;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 12; }
+  .score-ring .ring-fill {
+    fill: none;
+    stroke: url(#goldGrad);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 502;
+    stroke-dashoffset: 502;
+    transition: stroke-dashoffset 2s ease;
+  }
+  .score-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-number {
+    font-size: 56px;
+    color: var(--gold);
+    line-height: 1;
+    font-weight: normal;
+  }
+  .score-label {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .score-title {
+    font-size: 28px;
+    color: var(--white);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .score-subtitle {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Result sections */
+  .result-section {
+    background: var(--dark2);
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .result-section-label {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .result-section h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    font-weight: normal;
+    color: var(--white);
+  }
+  .result-section p {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #AAA8A0;
+  }
+
+  /* Strength/weakness bars */
+  .sw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .sw-item { background: var(--dark3); border-radius: 6px; padding: 14px; }
+  .sw-icon { font-size: 18px; margin-bottom: 6px; }
+  .sw-text { font-family: Arial, sans-serif; font-size: 12px; color: #AAA8A0; line-height: 1.5; }
+
+  /* CTA sections */
+  .cta-section {
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.06));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 10px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .cta-section .cta-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--dark);
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  .cta-section h3 {
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 10px;
+    font-weight: normal;
+  }
+  .cta-section p {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #AAA8A0;
+    line-height: 1.7;
+    margin-bottom: 22px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .share-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  /* ── FOOTER ───────────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 40px 0 60px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer p {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .footer a { color: var(--gold); text-decoration: none; }
+
+  /* ── RESPONSIVE ───────────────────────────────────────────────────── */
+  @media (max-width: 520px) {
+    .sw-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .share-row { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 0: LANDING
+═════════════════════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+<div class="container">
+  <div class="hero">
+    <div class="badge">Free · 2 Minutes · Instant Results</div>
+    <h1>What Is Your<br><span>Stoic Wealth Score™?</span></h1>
+    <p class="subtitle">10 questions rooted in ancient Stoic philosophy reveal where your money habits are building freedom — and where they're building chains.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">10</span><span class="stat-label">Questions</span></div>
+      <div class="stat"><span class="stat-num">2 min</span><span class="stat-label">To complete</span></div>
+      <div class="stat"><span class="stat-num">100</span><span class="stat-label">Max score</span></div>
+    </div>
+    <button class="btn-gold" onclick="startQuiz()">Calculate My Score →</button>
+    <p style="margin-top:16px; font-family:Arial,sans-serif; font-size:12px; color:var(--muted);">Free. No signup required. Instant results.</p>
+  </div>
+
+  <div class="quote-bar">
+    <p>"Wealth consists not in having great possessions, but in having few wants."</p>
+    <div class="attr">— Epictetus</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:60px;">
+    <div style="background:var(--dark2); border-radius:8px; padding:20px; text-align:center;">
+      <div style="font-size:28px; margin-bottom:8px;">📊</div>
+      <div style="font-family:Arial,sans-serif; font-size:13px; color:#AAA8A0; line-height:1.5;">See your real financial health in 5 pillars</div>
+    </div>
+    <div style="background:var(--dark2); border-radius:8px; padding:20px; text-align:center;">
+      <div style="font-size:28px; margin-bottom:8px;">⚡</div>
+      <div style="font-family:Arial,sans-serif; font-size:13px; color:#AAA8A0; line-height:1.5;">Personalized Stoic wisdom for your score</div>
+    </div>
+    <div style="background:var(--dark2); border-radius:8px; padding:20px; text-align:center;">
+      <div style="font-size:28px; margin-bottom:8px;">🎯</div>
+      <div style="font-family:Arial,sans-serif; font-size:13px; color:#AAA8A0; line-height:1.5;">Clear action steps to level up your score</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; padding-bottom:60px;">
+    <p style="font-family:Arial,sans-serif; font-size:13px; color:var(--muted); margin-bottom:20px;">TRUSTED BY</p>
+    <p style="font-size:16px; color:var(--muted); font-style:italic;">Followers of @stoiclegacy.bsky.social</p>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 1: QUIZ
+═════════════════════════════════════════════════════════ -->
+<div id="screen-quiz" class="screen">
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progress-text">Question 1 of 10</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="question-area">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" id="btn-back" onclick="prevQuestion()">← Back</button>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Continue →</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 2: CALCULATING
+═════════════════════════════════════════════════════════ -->
+<div id="screen-calc" class="screen">
+  <div class="calc-spinner"></div>
+  <p class="calc-label">Calculating your Stoic Wealth Score...</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 3: RESULTS
+═════════════════════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+<div class="container">
+
+  <div style="text-align:center; margin-bottom:16px;">
+    <div style="font-family:Arial,sans-serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:16px;">Your Results</div>
+  </div>
+
+  <div class="score-ring-wrap">
+    <div class="score-ring">
+      <svg viewBox="0 0 180 180" width="200" height="200">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#C9A84C"/>
+            <stop offset="100%" style="stop-color:#E8C96A"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fill" id="ring-fill" cx="90" cy="90" r="80"/>
+      </svg>
+      <div class="score-center">
+        <div class="score-number" id="score-display">0</div>
+        <div class="score-label">/ 100</div>
+      </div>
+    </div>
+    <div class="score-title" id="score-title">Loading...</div>
+    <div class="score-subtitle" id="score-level">...</div>
+  </div>
+
+  <div class="result-section" id="result-overview">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="result-section">
+    <div class="result-section-label">Your 5 Pillars</div>
+    <h3>Where You Stand</h3>
+    <div class="sw-grid" id="pillars-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <div class="result-section" id="result-wisdom">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- PRIMARY CTA: SoFi -->
+  <div class="cta-section" id="sofi-cta">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- SECONDARY CTA: Digital Product -->
+  <div class="cta-section" style="border-color: rgba(255,255,255,0.12); background: var(--dark2);">
+    <div class="cta-badge" style="background:var(--dark3); color:var(--gold); border:1px solid rgba(201,168,76,0.4);">Digital Guide · $19</div>
+    <h3>The Stoic Wealth Playbook</h3>
+    <p>30 pages of Stoic principles applied to modern money. The exact framework used by the most financially free people — distilled from 2,000 years of philosophy. Includes a 90-day action plan and net worth tracker.</p>
+    <a href="https://stoicplaybook.gumroad.com/l/dzfnch" class="btn-outline">Get The Playbook — $19 →</a>
+  </div>
+
+  <!-- SHARE -->
+  <div class="result-section" style="text-align:center;">
+    <div class="result-section-label">Spread the Wisdom</div>
+    <h3 style="margin-bottom:8px;">Share Your Score</h3>
+    <p style="font-family:Arial,sans-serif; font-size:14px; color:#AAA8A0; margin-bottom:20px;">Challenge a friend to beat your score.</p>
+    <div class="share-row">
+      <button class="btn-gold" onclick="shareScore()" style="font-size:13px; padding:14px 28px;">Share on Bluesky →</button>
+      <button class="btn-outline" onclick="copyLink()" style="font-size:13px; padding:12px 24px;" id="copy-btn">Copy Link</button>
+      <button class="btn-outline" onclick="retakeQuiz()" style="font-size:13px; padding:12px 24px;">Retake Quiz</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer" style="display:none" id="footer">
+<div class="container">
+  <p>Built by <a href="https://bsky.app/profile/stoiclegacy.bsky.social">@stoiclegacy.bsky.social</a> · Daily Stoic wealth wisdom<br>
+  © 2026 Stoic Legacy · <a href="#">Privacy</a></p>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// QUIZ DATA
+// ════════════════════════════════════════════════════
+const questions = [
+  {
+    pillar: "Security",
+    text: "If your income disappeared tomorrow, how long could you sustain your lifestyle?",
+    wisdom: "\"Premeditatio malorum\" — the Stoic practice of imagining the worst to prepare for it. Seneca kept a reserve not out of fear, but out of wisdom.",
+    options: [
+      { text: "Less than 1 month", points: 0 },
+      { text: "1–2 months", points: 25 },
+      { text: "3–5 months", points: 65 },
+      { text: "6+ months", points: 100 },
+    ]
+  },
+  {
+    pillar: "Savings",
+    text: "What percentage of your monthly income do you save or invest?",
+    wisdom: "\"The fool squanders what he earns. The wise man invests a portion before desire can consume it.\" — Stoic principle of prioritized action.",
+    options: [
+      { text: "0% — I spend what I earn", points: 0 },
+      { text: "1–9%", points: 30 },
+      { text: "10–19%", points: 70 },
+      { text: "20% or more", points: 100 },
+    ]
+  },
+  {
+    pillar: "Awareness",
+    text: "Do you know your exact net worth right now?",
+    wisdom: "Marcus Aurelius wrote: \"Know thyself.\" In finance, this begins with knowing your numbers. What you can measure, you can master.",
+    options: [
+      { text: "No idea", points: 0 },
+      { text: "Rough guess only", points: 40 },
+      { text: "Yes, approximately", points: 70 },
+      { text: "Yes, I track it monthly", points: 100 },
+    ]
+  },
+  {
+    pillar: "Discipline",
+    text: "How many impulse purchases (unplanned, unneeded) did you make last month?",
+    wisdom: "Epictetus: \"No man is free who is not master of himself.\" Every impulse purchase is a small surrender of that mastery.",
+    options: [
+      { text: "5 or more", points: 0 },
+      { text: "3–4", points: 30 },
+      { text: "1–2", points: 70 },
+      { text: "Zero — I stick to my list", points: 100 },
+    ]
+  },
+  {
+    pillar: "Freedom",
+    text: "Do you carry high-interest debt (credit cards, personal loans over 10% APR)?",
+    wisdom: "\"The debtor is a slave to the lender.\" The Stoics valued independence above luxury. High-interest debt is voluntary servitude.",
+    options: [
+      { text: "Yes — significant amount", points: 0 },
+      { text: "Yes — but manageable", points: 35 },
+      { text: "Paid it off recently", points: 75 },
+      { text: "No high-interest debt", points: 100 },
+    ]
+  },
+  {
+    pillar: "Optimization",
+    text: "What is your primary savings account currently earning?",
+    wisdom: "The Stoics called inaction its own form of failure. Idle money in a 0.01% account isn't \"safe\" — it's slowly being destroyed by inflation.",
+    options: [
+      { text: "Less than 1% (standard bank)", points: 0 },
+      { text: "1–3%", points: 40 },
+      { text: "4–5% (HYSA)", points: 100 },
+      { text: "I don't have a savings account", points: 0 },
+    ]
+  },
+  {
+    pillar: "Intention",
+    text: "How often do you intentionally review your finances?",
+    wisdom: "Marcus Aurelius journaled every night — reviewing thoughts, actions, failures. The Stoics believed the unexamined life accumulates hidden costs.",
+    options: [
+      { text: "Never — I avoid looking", points: 0 },
+      { text: "Once a year", points: 25 },
+      { text: "Monthly", points: 75 },
+      { text: "Weekly", points: 100 },
+    ]
+  },
+  {
+    pillar: "Growth",
+    text: "Do you invest outside of work retirement accounts?",
+    wisdom: "Cato the Elder invested in land, ships, and people. The Stoics didn't fear participation in the market — they feared dependence on any single outcome.",
+    options: [
+      { text: "No investments at all", points: 0 },
+      { text: "Only employer 401k", points: 40 },
+      { text: "Some individual investing", points: 75 },
+      { text: "Yes — I invest regularly across accounts", points: 100 },
+    ]
+  },
+  {
+    pillar: "Clarity",
+    text: "How clearly do you distinguish between needs and wants in your daily spending?",
+    wisdom: "Epictetus drew the clearest line: some things are \"up to us,\" others aren't. In finance, the first step is knowing which spending you control — and choosing deliberately.",
+    options: [
+      { text: "They're the same to me", points: 0 },
+      { text: "I know the difference but ignore it", points: 30 },
+      { text: "I try to apply it consistently", points: 70 },
+      { text: "Every purchase is a conscious choice", points: 100 },
+    ]
+  },
+  {
+    pillar: "Vision",
+    text: "Do you have a clear financial goal with a specific target date?",
+    wisdom: "Seneca wrote: \"When a man does not know what harbor he is making for, no wind is the right wind.\" Purpose transforms financial decisions from reactions to strategy.",
+    options: [
+      { text: "No goals — I live in the moment", points: 0 },
+      { text: "Vague goals, no specifics", points: 30 },
+      { text: "Clear goal, no timeline", points: 60 },
+      { text: "Specific goal + specific date", points: 100 },
+    ]
+  },
+];
+
+const SOFI_BANKING = "https://www.sofi.com/invite/money?gcp=70ecbf3a-6a1d-480c-9121-d0035351c17a&isAliasGcp=false";
+const SOFI_LOANS   = "https://www.sofi.com/invite/personal-loans?gcp=8d487b78-8df8-4f6f-bb49-ea8c2e090f2d&isAliasGcp=false";
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let current = 0;
+let answers = new Array(10).fill(null);
+let finalScore = 0;
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  current = 0;
+  answers = new Array(10).fill(null);
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  const optionsHtml = q.options.map((opt, i) => `
+    <div class="option ${answers[current] === i ? 'selected' : ''}" onclick="selectOption(${i})">
+      <div class="option-letter">${letters[i]}</div>
+      <div class="option-text">${opt.text}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('question-area').innerHTML = `
+    <div class="question-num">Question ${current + 1} of ${questions.length} · ${q.pillar}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="question-wisdom">${q.wisdom}</div>
+    <div class="options">${optionsHtml}</div>
+  `;
+
+  // Progress
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  // Back button
+  document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  // Next button
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = current === questions.length - 1 ? 'See My Score →' : 'Continue →';
+  if (answers[current] !== null) {
+    nextBtn.classList.add('ready');
+  } else {
+    nextBtn.classList.remove('ready');
+  }
+}
+
+function selectOption(idx) {
+  answers[current] = idx;
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('btn-next').classList.add('ready');
+}
+
+function nextQuestion() {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    calculateResults();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+// ════════════════════════════════════════════════════
+// RESULTS
+// ════════════════════════════════════════════════════
+function calculateResults() {
+  showScreen('screen-calc');
+
+  setTimeout(() => {
+    let total = 0;
+    answers.forEach((ans, i) => {
+      if (ans !== null) total += questions[i].options[ans].points;
+    });
+    finalScore = Math.round(total / questions.length);
+    buildResults(finalScore);
+    showScreen('screen-results');
+    document.getElementById('footer').style.display = 'block';
+    animateScore(finalScore);
+  }, 2200);
+}
+
+function animateScore(score) {
+  // Ring animation
+  const circumference = 2 * Math.PI * 80;
+  const offset = circumference - (score / 100) * circumference;
+  document.getElementById('ring-fill').style.strokeDashoffset = offset;
+
+  // Number count-up
+  let n = 0;
+  const el = document.getElementById('score-display');
+  const interval = setInterval(() => {
+    n = Math.min(n + Math.ceil(score / 40), score);
+    el.textContent = n;
+    if (n >= score) clearInterval(interval);
+  }, 40);
+}
+
+function buildResults(score) {
+  const levels = [
+    { min: 0,  max: 29,  title: "The Sleeping Citizen",    sub: "Stoic Apprentice",      color: "#E05252" },
+    { min: 30, max: 49,  title: "The Awakening Stoic",     sub: "Beginning Awareness",   color: "#E0883A" },
+    { min: 50, max: 69,  title: "The Disciplined Student", sub: "Stoic Practitioner",    color: "#D4A017" },
+    { min: 70, max: 84,  title: "The Stoic Investor",      sub: "Wealth Builder",        color: "#C9A84C" },
+    { min: 85, max: 94,  title: "The Stoic Strategist",    sub: "Marcus's Peer",         color: "#9DC96E" },
+    { min: 95, max: 100, title: "The Marcus Aurelius",     sub: "Stoic Master",          color: "#6EC99A" },
+  ];
+
+  const level = levels.find(l => score >= l.min && score <= l.max) || levels[0];
+  document.getElementById('score-title').textContent = level.title;
+  document.getElementById('score-level').textContent = level.sub;
+  document.getElementById('score-display').style.color = level.color;
+
+  // Overview
+  const overviews = {
+    0: `Your financial life is running on autopilot — and autopilot defaults to spending. The Stoics would say you're living reactively, not intentionally. The good news: awareness is the entire first step, and you just took it.`,
+    30: `You're beginning to see the gap between where you are and where you want to be. Epictetus started with nothing — literally nothing — and built a life of complete financial security through one thing: discipline. You have the awareness. Now build the systems.`,
+    50: `You understand money better than most. You have some systems in place. But there are clear gaps between your knowledge and your habits. The Stoics called this the space between logos (reason) and praxis (practice). Close that gap — the score jumps fast.`,
+    70: `You've internalized real financial discipline. Your habits are working. You're building something. Marcus Aurelius would recognize you as someone who lives according to principle. Now optimize: one or two improvements and you're in rare company.`,
+    85: `You're in the top tier of financial consciousness. Your habits are strong, your awareness is sharp, and your trajectory is clear. The Stoic Strategist needs only to maintain momentum and refine the edges. You're close to true financial freedom.`,
+    95: `You have achieved what the Stoics called apatheia in the financial realm — not indifference, but freedom from being controlled by circumstance. Your wealth serves your life. Your life does not serve your wealth. This is the highest form of financial wisdom.`,
+  };
+
+  const bracket = [0, 30, 50, 70, 85, 95].reverse().find(b => score >= b);
+  document.getElementById('result-overview').innerHTML = `
+    <div class="result-section-label">Your Profile</div>
+    <h3>${level.title}</h3>
+    <p>${overviews[bracket]}</p>
+  `;
+
+  // Pillars
+  const pillarData = answers.map((ans, i) => ({
+    name: questions[i].pillar,
+    score: ans !== null ? Math.round(questions[i].options[ans].points) : 0,
+  }));
+
+  const pillarEmojis = { Security:"🛡️", Savings:"💰", Awareness:"👁️", Discipline:"⚔️", Freedom:"🔓", Optimization:"⚡", Intention:"🎯", Growth:"📈", Clarity:"🧭", Vision:"🌅" };
+  const pillarIcons = pillarData.map(p => `
+    <div class="sw-item">
+      <div class="sw-icon">${pillarEmojis[p.name] || '📊'}</div>
+      <div style="font-family:Arial,sans-serif;font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">${p.name}</div>
+      <div style="font-size:20px;color:${p.score >= 70 ? '#6EC99A' : p.score >= 40 ? '#C9A84C' : '#E05252'};font-weight:bold;margin-bottom:4px;">${p.score}</div>
+      <div class="sw-text">${p.score >= 70 ? 'Strong' : p.score >= 40 ? 'Developing' : 'Needs work'}</div>
+    </div>
+  `).join('');
+  document.getElementById('pillars-grid').innerHTML = pillarIcons;
+
+  // Stoic wisdom personalized
+  const weakPillar = pillarData.reduce((min, p) => p.score < min.score ? p : min, pillarData[0]);
+  const wisdoms = {
+    Security: `Your biggest lever is security. Seneca wrote: "He is a wise man who does not grieve for the things which he has not, but rejoices for those which he has." Build your emergency fund to 6 months. SoFi's high-yield account earns 4-5% APY while it waits.`,
+    Savings: `Your savings rate is your wealth rate. Increase it by 1% per month until you hit 20%. You won't feel the first 1%. By month 10, you'll have doubled your savings rate — and barely noticed the process.`,
+    Awareness: `"Know thyself" is the first Stoic commandment. Calculate your net worth today: everything you own minus everything you owe. Write it down. Track it monthly. Awareness always precedes improvement.`,
+    Discipline: `Discipline is a muscle. Epictetus trained his against slavery — you only need to train yours against impulse. Implement the 24-hour rule: wait one day before any unplanned purchase over $50.`,
+    Freedom: `High-interest debt is voluntary servitude. Focus every extra dollar on the highest-rate debt first (debt avalanche method). Each payoff is a chain removed. SoFi personal loans can refinance high-rate debt to significantly lower rates.`,
+    Optimization: `Your emergency fund is losing value in a standard savings account. SoFi's high-yield checking and savings account pays 4-5% APY with no fees. Moving your idle cash there is the single highest-return, lowest-risk move available today.`,
+    Intention: `"The unexamined life is not worth living." Schedule 20 minutes every Sunday to review your week's spending. No judgment — just data. This practice alone has transformed hundreds of people's financial lives.`,
+    Growth: `Cato the Elder said wealth should work as hard as you do. Open a brokerage account this week. Start with $25. The habit of investing matters more than the amount. Let your money work while you sleep.`,
+    Clarity: `Every dollar you spend is a vote for what you value. Before each purchase ask: "Is this a need or a want, and am I choosing it consciously?" The pause itself changes the decision.`,
+    Vision: `Seneca: "When a man does not know what harbor he is making for, no wind is the right wind." Write down your single most important financial goal. Give it a specific dollar amount and a specific date. Then reverse-engineer the monthly action required.`,
+  };
+
+  document.getElementById('result-wisdom').innerHTML = `
+    <div class="result-section-label">Your Greatest Opportunity</div>
+    <h3>${weakPillar.name} — Score: ${weakPillar.score}/100</h3>
+    <p>${wisdoms[weakPillar.name] || 'Focus on building one habit at a time.'}</p>
+  `;
+
+  // SoFi CTA — customize based on score/weaknesses
+  const showLoans = answers[4] !== null && questions[4].options[answers[4]].points < 50;
+  const sofiCtaContent = showLoans
+    ? `<div class="cta-badge">Recommended for Your Score</div>
+       <h3>Refinance Your High-Interest Debt</h3>
+       <p>Your score reveals high-interest debt as a major wealth blocker. SoFi personal loans offer rates starting from 8.99% APR — significantly lower than most credit cards at 24%+. Refinancing can save thousands per year.</p>
+       <a href="${SOFI_LOANS}" class="btn-gold">Check Your SoFi Rate →</a>
+       <p style="font-size:12px; color:#666; margin-top:10px;">Checking your rate doesn't affect your credit score.</p>`
+    : `<div class="cta-badge">Recommended for Your Score</div>
+       <h3>Your Emergency Fund Is Losing Money Right Now</h3>
+       <p>Standard savings accounts pay 0.01% APY. SoFi's high-yield account pays 4–5% APY with zero fees and no minimum balance. On $10,000, that's $490/year in free money. Takes 10 minutes to open.</p>
+       <a href="${SOFI_BANKING}" class="btn-gold">Open Your SoFi Account →</a>
+       <p style="font-size:12px; color:#666; margin-top:10px;">No fees. No minimums. FDIC insured. 10 minutes.</p>`;
+
+  document.getElementById('sofi-cta').innerHTML = sofiCtaContent;
+}
+
+// ════════════════════════════════════════════════════
+// SHARE
+// ════════════════════════════════════════════════════
+function shareScore() {
+  const text = `I just took the Stoic Wealth Score quiz and scored ${finalScore}/100 🏛️\n\nAncient wisdom + modern money = a whole new way to think about your finances.\n\nWhat's your score? → stoiclegacy.github.io/score\n\n@stoiclegacy.bsky.social`;
+  window.open(`https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied! ✓';
+    setTimeout(() => btn.textContent = 'Copy Link', 2000);
+  });
+}
+
+function retakeQuiz() {
+  answers = new Array(10).fill(null);
+  current = 0;
+  document.getElementById('footer').style.display = 'none';
+  startQuiz();
+}
+</script>
+</body>
+</html>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta property="og:title" content="The Stoic Wealth Score — What's Yours?">
